@@ -34,7 +34,7 @@
 /**
  * @file led.c
  *
- * stm32f407disco LED backend.
+ * omnibusf4sd LED backend.
  */
 
 #include <px4_platform_common/px4_config.h>
@@ -74,8 +74,9 @@ __EXPORT void led_init(void)
 
 static void phy_set_led(int led, bool state)
 {
+	/* Pull Down to switch on */
 	if (led == 0) {
-		stm32_gpiowrite(g_ledmap[led], state);
+		stm32_gpiowrite(g_ledmap[led], !state);
 	}
 }
 
@@ -105,13 +106,15 @@ __EXPORT void board_autoled_initialize(void)
 __EXPORT void board_autoled_on(int led)
 {
 	if (led == 1) {
-		stm32_gpiowrite(GPIO_LED1, true);
+		/* Pull down to switch on */
+		stm32_gpiowrite(GPIO_LED1, false);
 	}
 }
 
 __EXPORT void board_autoled_off(int led)
 {
 	if (led == 1) {
-		stm32_gpiowrite(GPIO_LED1, false);
+		/* Pull up to switch off */
+		stm32_gpiowrite(GPIO_LED1, true);
 	}
 }

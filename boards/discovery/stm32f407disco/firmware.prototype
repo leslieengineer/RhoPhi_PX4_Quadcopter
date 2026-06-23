@@ -1,10 +1,10 @@
 {
     "board_id": 42,
-    "magic": "STM32F407DISCO",
-    "description": "Firmware for the STM32F407 Discovery custom board",
+    "magic": "OMNIBUSF4SD",
+    "description": "Firmware for the OmnibusF4SD board",
     "image": "",
     "build_time": 0,
-    "summary": "PX4/STM32F407Discovery",
+    "summary": "PX4/OmnibusF4",
     "version": "0.1",
     "image_size": 0,
     "image_maxsize": 1032192,

@@ -71,7 +71,7 @@
  * Name: stm32_usbinitialize
  *
  * Description:
- *   Called to setup USB-related GPIO pins for the stm32f407disco board.
+ *   Called to setup USB-related GPIO pins for the omnibusf4sd board.
  *
  ************************************************************************************/
 

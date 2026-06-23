@@ -1,5 +1,5 @@
 /************************************************************************************
- * nuttx-configs/discovery-stm32f407disco/include/board.h
+ * nuttx-configs/omnibus-f4sd/include/board.h
  * include/arch/board/board.h
  *
  *   Copyright (C) 2012 Gregory Nutt. All rights reserved.
@@ -60,7 +60,7 @@
  ************************************************************************************/
 
 /* Clocking *************************************************************************/
-/* The stm32f407disco board features a single 8MHz crystal. Space is provided
+/* The omnibusf4sd board features a single 8MHz crystal.  Space is provided
  * for a 32kHz RTC backup crystal, but it is not stuffed.
  *
  * This is the canonical configuration:
@@ -222,8 +222,8 @@
 #define BOARD_LED1_BIT    (1 << BOARD_LED1)
 #define BOARD_LED2_BIT    (1 << BOARD_LED2)
 
-/* If CONFIG_ARCH_LEDs is defined, then NuttX will control the board LED.
- * The following definitions describe how NuttX controls the LEDs:
+/* If CONFIG_ARCH_LEDs is defined, then NuttX will control the 2 LEDs on board the
+ * omnibusf4sd.  The following definitions describe how NuttX controls the LEDs:
  */
 
 #define LED_STARTED       0  /* LED1 */
@@ -237,22 +237,78 @@
 
 /* Alternate function pin selections ************************************************/
 
-/* UART5:
+/* UART1:
  *
- * PC12 (TX) and PD2 (RX) are used for telemetry/debug.
+ * PA10 (RX) and PA9 (TX) are broken out on J5
  */
+
+#define GPIO_USART1_RX GPIO_USART1_RX_1
+#define GPIO_USART1_TX GPIO_USART1_TX_1
+
+/* USART3:
+ *
+ * PC10 (TX) and PC11 (RX) are broken out on J4
+ *
+ * However, this port is shared with SPI3 which contains the BMP280 and MAX7456
+ *
+ * The Silkscreen pin labeled SCL is TX
+ *                           MISO is RX
+ */
+//#define GPIO_USART3_RX	GPIO_USART3_RX_2
+//#define GPIO_USART3_TX	GPIO_USART3_TX_2
+
+/* UART4:
+ *
+ * PA0 (TX) -- Labeled RSSI on the silkscreen is only broken out on a test pad
+ *             on the pro version. It's on a 2.54mm header on other versions
+ * PA1 (RX) -- Motor 5 out
+ */
+#define GPIO_UART4_RX	GPIO_UART4_RX_1
+#define GPIO_UART4_TX	GPIO_UART4_TX_1
+
+/* UART6:
+ *
+ * PC6 (TX) and PC7 (RX) are broken out on J10
+ */
+
+#define GPIO_USART6_RX GPIO_USART6_RX_1
+#define GPIO_USART6_TX GPIO_USART6_TX_1
 
 /* SPI1:
- *  MPU6500 + BMP280
- *  CS: PC1 / PC2 -- configured in the PX4 SPI manifest
- *  CLK: PB3
- *  MISO: PB4
- *  MOSI: PB5
+ *  MPU6000
+ *  CS: PA4 -- configured in board_config.h
+ *  CLK: PA5
+ *  MISO: PA6
+ *  MOSI: PA7
  */
 
-#define GPIO_SPI1_SCK  GPIO_SPI1_SCK_2
-#define GPIO_SPI1_MISO GPIO_SPI1_MISO_2
-#define GPIO_SPI1_MOSI GPIO_SPI1_MOSI_2
+#define GPIO_SPI1_SCK  GPIO_SPI1_SCK_1
+#define GPIO_SPI1_MISO GPIO_SPI1_MISO_1
+#define GPIO_SPI1_MOSI GPIO_SPI1_MOSI_1
+
+/* SPI2:
+ *  SD Card
+ *  CS: PB12 -- configured in board_config.h
+ *  CLK: PB13
+ *  MISO: PB14
+ *  MOSI: PB15
+ */
+
+#define GPIO_SPI2_SCK	  GPIO_SPI2_SCK_2
+#define GPIO_SPI2_MISO	GPIO_SPI2_MISO_1
+#define GPIO_SPI2_MOSI	GPIO_SPI2_MOSI_1
+
+/* SPI3:
+ *  BMP280
+ *  CS: PB3 -- configured in board_config.h
+ *  CLK: PC10
+ *  MISO: PC11
+ *  MOSI: PC12
+ */
+
+#define GPIO_SPI3_SCK  GPIO_SPI3_SCK_2
+#define GPIO_SPI3_MISO GPIO_SPI3_MISO_2
+#define GPIO_SPI3_MOSI GPIO_SPI3_MOSI_2
 
 /*
  * I2C (external)
