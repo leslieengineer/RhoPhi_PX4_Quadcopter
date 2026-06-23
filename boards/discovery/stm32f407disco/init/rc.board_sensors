@@ -1,0 +1,8 @@
+#!/bin/sh
+#
+# STM32F407 Discovery specific board sensors init
+#------------------------------------------------------------------------------
+
+mpu6500 -s -R 6 start
+bmp280 -s start
+qmc5883p -X -q start

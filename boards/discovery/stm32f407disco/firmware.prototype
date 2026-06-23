@@ -1,0 +1,13 @@
+{
+    "board_id": 42,
+    "magic": "STM32F407DISCO",
+    "description": "Firmware for the STM32F407 Discovery custom board",
+    "image": "",
+    "build_time": 0,
+    "summary": "PX4/STM32F407Discovery",
+    "version": "0.1",
+    "image_size": 0,
+    "image_maxsize": 1032192,
+    "git_identity": "",
+    "board_revision": 0
+}
