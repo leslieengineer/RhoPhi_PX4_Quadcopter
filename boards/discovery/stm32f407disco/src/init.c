@@ -34,7 +34,7 @@
 /**
  * @file init.c
  *
- * stm32f407disco-specific early startup code. This file implements the
+ * omnibusf4sd-specific early startup code.  This file implements the
  * board_app_initialize() function that is called early by nsh during startup.
  *
  * Code here is run before the rcS script is invoked; it should start required
@@ -57,6 +57,9 @@
 
 #include <nuttx/board.h>
 #include <nuttx/spi/spi.h>
+#include <nuttx/i2c/i2c_master.h>
+#include <nuttx/mmcsd.h>
+#include <nuttx/analog/adc.h>
 #include <nuttx/mm/gran.h>
 
 #include <stm32.h>
@@ -160,6 +163,42 @@ stm32_boardinitialize(void)
 	board_autoled_initialize();
 
 
+	/* configure ADC pins */
+	stm32_configgpio(GPIO_ADC1_IN12);	/* BATT_VOLTAGE_SENS */
+	stm32_configgpio(GPIO_ADC1_IN11);	/* BATT_CURRENT_SENS */
+	//stm32_configgpio(GPIO_ADC1_IN0);	/* RSSI analog in (TX of UART4 instead) */
+
+	// TODO: power peripherals
+	///* configure power supply control/sense pins */
+	//stm32_configgpio(GPIO_PERIPH_3V3_EN);
+	//stm32_configgpio(GPIO_VDD_BRICK_VALID);
+	//stm32_configgpio(GPIO_VDD_USB_VALID);
+
+	// TODO: 3v3 Sensor?
+	///* Start with Sensor voltage off We will enable it
+	// * in board_app_initialize
+	// */
+	//stm32_configgpio(GPIO_VDD_3V3_SENSORS_EN);
+
+	// TODO: SBUS inversion? SPEK power?
+	//stm32_configgpio(GPIO_SBUS_INV);
+	//stm32_configgpio(GPIO_SPEKTRUM_PWR_EN);
+
+	// TODO: $$$ Unused?
+	//stm32_configgpio(GPIO_8266_GPIO0);
+	//stm32_configgpio(GPIO_8266_PD);
+	//stm32_configgpio(GPIO_8266_RST);
+
+	/* Safety - led don in led driver */
+
+	// TODO: unused?
+	//stm32_configgpio(GPIO_BTN_SAFETY);
+
+	// TODO: RSSI
+	//stm32_configgpio(GPIO_RSSI_IN);
+
+	stm32_configgpio(GPIO_PPM_IN);
+
 	/* configure SPI all interfaces GPIO */
 
 	stm32_spiinitialize();
@@ -192,6 +231,9 @@ stm32_boardinitialize(void)
  ****************************************************************************/
 
 static struct spi_dev_s *spi1;
+static struct spi_dev_s *spi2;
+static struct spi_dev_s *spi3;
+
 __EXPORT int board_app_initialize(uintptr_t arg)
 {
 	px4_platform_init();
@@ -219,7 +261,7 @@ __EXPORT int board_app_initialize(uintptr_t arg)
 
 	/* Configure SPI-based devices */
 
-	// SPI1: MPU6500 + BMP280
+	// SPI1: MPU6000
 	spi1 = stm32_spibus_initialize(1);
 
 	if (!spi1) {
@@ -227,10 +269,49 @@ __EXPORT int board_app_initialize(uintptr_t arg)
 		led_on(LED_BLUE);
 	}
 
-	/* Default SPI1 to 10MHz and de-assert the known chip selects. */
+	/* Default SPI1 to 1MHz and de-assert the known chip selects. */
 	SPI_SETFREQUENCY(spi1, 10000000);
 	SPI_SETBITS(spi1, 8);
 	SPI_SETMODE(spi1, SPIDEV_MODE3);
+	up_udelay(20);
+
+	// SPI2: SDCard
+	/* Get the SPI port for the microSD slot */
+	spi2 = stm32_spibus_initialize(CONFIG_NSH_MMCSDSPIPORTNO);
+
+	if (!spi2) {
+		syslog(LOG_ERR, "[boot] FAILED to initialize SPI port %d\n", CONFIG_NSH_MMCSDSPIPORTNO);
+		led_on(LED_BLUE);
+	}
+
+	/* Now bind the SPI interface to the MMCSD driver */
+	int result = mmcsd_spislotinitialize(CONFIG_NSH_MMCSDMINOR, CONFIG_NSH_MMCSDSLOTNO, spi2);
+
+	if (result != OK) {
+		led_on(LED_BLUE);
+		syslog(LOG_ERR, "[boot] FAILED to bind SPI port 2 to the MMCSD driver\n");
+	}
+
+	up_udelay(20);
+
+
+	// SPI3: OSD / Baro
+	spi3 = stm32_spibus_initialize(3);
+
+	if (!spi3) {
+		syslog(LOG_ERR, "[boot] FAILED to initialize SPI port 3\n");
+		led_on(LED_BLUE);
+	}
+
+	/* Copied from fmu-v4
+	 * Default SPI3 to 12MHz and de-assert the known chip selects.
+	 * MS5611 has max SPI clock speed of 20MHz
+	 */
+
+	// BMP280 max SPI speed is 10 MHz
+	SPI_SETFREQUENCY(spi3, 10 * 1000 * 1000);
+	SPI_SETBITS(spi3, 8);
+	SPI_SETMODE(spi3, SPIDEV_MODE3);
 	up_udelay(20);
 
 #if defined(FLASH_BASED_PARAMS)
@@ -240,7 +321,7 @@ __EXPORT int board_app_initialize(uintptr_t arg)
 	};
 
 	/* Initialize the flashfs layer to use heap allocated memory */
-	int result = parameter_flashfs_init(params_sector_map, NULL, 0);
+	result = parameter_flashfs_init(params_sector_map, NULL, 0);
 
 	if (result != OK) {
 		syslog(LOG_ERR, "[boot] FAILED to init params in FLASH %d\n", result);
