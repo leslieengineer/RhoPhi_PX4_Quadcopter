@@ -114,18 +114,25 @@ header += f"""
 
 
 # Mavlink
+mavlink_git_version = '0000000000000000000000000000000000000000'
+mavlink_git_version_short = mavlink_git_version[0:16]
+
 if (os.path.exists('src/modules/mavlink/mavlink/.git')):
     mavlink_git_version = subprocess.check_output('git rev-parse --verify HEAD'.split(),
                                       cwd='src/modules/mavlink/mavlink', stderr=subprocess.STDOUT).decode('utf-8').strip()
     mavlink_git_version_short = mavlink_git_version[0:16]
 
-    header += f"""
+header += f"""
 #define MAVLINK_LIB_GIT_VERSION_STR  "{mavlink_git_version}"
 #define MAVLINK_LIB_GIT_VERSION_BINARY 0x{mavlink_git_version_short}
 """
 
 
 # NuttX
+nuttx_git_tag = 'v0.0.0'
+nuttx_git_version = '0000000000000000000000000000000000000000'
+nuttx_git_version_short = nuttx_git_version[0:16]
+
 if (os.path.exists('platforms/nuttx/NuttX/nuttx/.git')):
     nuttx_git_tags = subprocess.check_output('git -c versionsort.suffix=- tag --sort=v:refname'.split(),
                                   cwd='platforms/nuttx/NuttX/nuttx', stderr=subprocess.STDOUT).decode('utf-8').strip()
@@ -139,7 +146,7 @@ if (os.path.exists('platforms/nuttx/NuttX/nuttx/.git')):
                                       cwd='platforms/nuttx/NuttX/nuttx', stderr=subprocess.STDOUT).decode('utf-8').strip()
     nuttx_git_version_short = nuttx_git_version[0:16]
 
-    header += f"""
+header += f"""
 #define NUTTX_GIT_VERSION_STR  "{nuttx_git_version}"
 #define NUTTX_GIT_VERSION_BINARY 0x{nuttx_git_version_short}
 #define NUTTX_GIT_TAG_STR  "{nuttx_git_tag}"

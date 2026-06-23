@@ -63,29 +63,42 @@ function(px4_add_git_submodule)
 		ARGN ${ARGN})
 
 	set(REL_PATH)
+	set(SUBMODULE_PATH)
 
 	if(IS_ABSOLUTE ${PATH})
+		set(SUBMODULE_PATH ${PATH})
 		file(RELATIVE_PATH REL_PATH ${PX4_SOURCE_DIR} ${PATH})
 	else()
-		file(RELATIVE_PATH REL_PATH ${PX4_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/${PATH})
+		set(SUBMODULE_PATH ${CMAKE_CURRENT_SOURCE_DIR}/${PATH})
+		file(RELATIVE_PATH REL_PATH ${PX4_SOURCE_DIR} ${SUBMODULE_PATH})
 	endif()
-
-	execute_process(
-		COMMAND Tools/check_submodules.sh ${REL_PATH}
-		WORKING_DIRECTORY ${PX4_SOURCE_DIR}
-		)
 
 	string(REPLACE "/" "_" NAME ${PATH})
 	string(REPLACE "." "_" NAME ${NAME})
 
-	add_custom_command(OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/git_init_${NAME}.stamp
-		COMMAND Tools/check_submodules.sh ${REL_PATH}
-		COMMAND ${CMAKE_COMMAND} -E touch ${CMAKE_CURRENT_BINARY_DIR}/git_init_${NAME}.stamp
-		DEPENDS ${PX4_SOURCE_DIR}/.gitmodules ${PATH}/.git
-		COMMENT "git submodule ${REL_PATH}"
-		WORKING_DIRECTORY ${PX4_SOURCE_DIR}
-		USES_TERMINAL
-		)
+	if(EXISTS ${SUBMODULE_PATH}/.git)
+		execute_process(
+			COMMAND Tools/check_submodules.sh ${REL_PATH}
+			WORKING_DIRECTORY ${PX4_SOURCE_DIR}
+			)
+
+		add_custom_command(OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/git_init_${NAME}.stamp
+			COMMAND Tools/check_submodules.sh ${REL_PATH}
+			COMMAND ${CMAKE_COMMAND} -E touch ${CMAKE_CURRENT_BINARY_DIR}/git_init_${NAME}.stamp
+			DEPENDS ${PX4_SOURCE_DIR}/.gitmodules ${SUBMODULE_PATH}/.git
+			COMMENT "git submodule ${REL_PATH}"
+			WORKING_DIRECTORY ${PX4_SOURCE_DIR}
+			USES_TERMINAL
+			)
+	else()
+		add_custom_command(OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/git_init_${NAME}.stamp
+			COMMAND ${CMAKE_COMMAND} -E touch ${CMAKE_CURRENT_BINARY_DIR}/git_init_${NAME}.stamp
+			DEPENDS ${PX4_SOURCE_DIR}/.gitmodules
+			COMMENT "vendored dependency ${REL_PATH}"
+			WORKING_DIRECTORY ${PX4_SOURCE_DIR}
+			USES_TERMINAL
+			)
+	endif()
 
 	add_custom_target(${TARGET} DEPENDS git_init_${NAME}.stamp)
 endfunction()
